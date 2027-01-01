@@ -1,4 +1,5 @@
 local config = require("atlas.config")
+local notify = require("atlas.core.notify")
 local icons = require("atlas.ui.shared.icons")
 local info = require("atlas.ui.popups.info")
 local utils = require("atlas.ui.shared.utils")
@@ -389,6 +390,8 @@ local function render(state, preferred)
 		view.lnum = state.cursor_row
 		vim.api.nvim_win_call(state.win, function()
 			vim.fn.winrestview(view)
+			-- Refreshes the cursor's screen row, else the next layout change scrolls the explorer to the cursor.
+			vim.fn.winline()
 		end)
 	end
 end
@@ -449,6 +452,16 @@ function Explorer:current_file()
 	return row and row.file
 end
 
+function Explorer:copy_path()
+	local file = self:current_file()
+	if not file then
+		return
+	end
+
+	vim.fn.setreg("+", file.path)
+	notify.success("Copied file path")
+end
+
 ---@return integer|nil
 function Explorer:current_index()
 	local current = self.selected
@@ -484,6 +497,7 @@ function Explorer:reveal(file)
 			local view = vim.fn.winsaveview()
 			view.lnum = row
 			vim.fn.winrestview(view)
+			vim.fn.winline()
 		end)
 	end
 end

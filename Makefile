@@ -1,4 +1,4 @@
-.PHONY: help check test lint lint-stylua lint-selene format
+.PHONY: help check test lint lint-stylua lint-selene format release
 
 help:
 	@echo "Usage: make <target>"
@@ -9,11 +9,12 @@ help:
 	@echo "  lint-stylua  check formatting with stylua"
 	@echo "  lint-selene  lint with selene"
 	@echo "  format       format with stylua"
+	@echo "  release      create the release commit on main"
 
 check: lint test
 
 test:
-	busted
+	eval "$$(luarocks --lua-version=5.1 path)" && luarocks --lua-version=5.1 test --local
 
 lint: lint-stylua lint-selene
 
@@ -25,3 +26,6 @@ lint-selene:
 
 format:
 	stylua lua spec
+
+release:
+	./scripts/release.sh
